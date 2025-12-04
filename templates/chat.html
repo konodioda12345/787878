@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天室</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .sidebar h2 {
+            margin-top: 0;
+            border-bottom: 1px solid #34495e;
+            padding-bottom: 10px;
+        }
+        .online-users {
+            margin-top: 20px;
+        }
+        .online-users h3 {
+            margin-bottom: 10px;
+        }
+        .user-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .user-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #34495e;
+        }
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+        }
+        .chat-header {
+            background-color: #3498db;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-btn {
+            padding: 8px 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .history-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        .history-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .history-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 80%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .history-header h2 {
+            margin: 0;
+            color: #333;
+        }
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+            border: none;
+            background: none;
+        }
+        .close-btn:hover {
+            color: #333;
+        }
+        .history-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .history-messages .message {
+            margin-bottom: 10px;
+            padding: 8px;
+        }
+        .history-messages .message .time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: scroll;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #f5f5f5;
+        }
+        .message .nickname {
+            font-weight: bold;
+            color: #3498db;
+        }
+        .message .content {
+            margin-top: 5px;
+        }
+        .message.system {
+            background-color: #e8f4f8;
+        }
+        .message.system .nickname {
+            color: #2c3e50;
+        }
+        .message.assistant {
+            background-color: #e3f2fd;
+        }
+        .music-card {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: #f5f5f5;
+            margin: 10px 0;
+        }
+        .music-card img {
+            margin-right: 15px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        .music-info {
+            flex: 1;
+        }
+        .music-info h3 {
+            margin: 0;
+            color: #333;
+        }
+        .music-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .weather-card {
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f0f8ff;
+            margin: 10px 0;
+            border: 1px solid #b3e5fc;
+        }
+        .weather-card h3 {
+            margin: 0 0 10px 0;
+            color: #2196f3;
+            text-align: center;
+        }
+        .weather-forecast {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .weather-day {
+            width: 18%;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .weather-day h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        .weather-day p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        .chat-input {
+            padding: 20px;
+            background-color: #ecf0f1;
+            display: flex;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .chat-input button {
+            padding: 12px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .chat-input button:hover {
+            background-color: #2980b9;
+        }
+        .logout-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>聊天室</h2>
+            <div class="online-users">
+                <h3>在线用户</h3>
+                <ul class="user-list" id="user-list"></ul>
+            </div>
+            <button class="logout-btn" onclick="location.href='/logout'">退出登录</button>
+        </div>
+        <div class="chat-area">
+            <div class="chat-header">
+                <h1>实时聊天</h1>
+                <button class="history-btn" onclick="showHistory()">历史记录</button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <!-- 消息将在这里显示 -->
+            </div>
+            <div class="chat-input">
+                <input type="text" id="message-input" placeholder="输入消息... (支持 @电影[url]、@哈基米、@音乐一下、@天气)" autocomplete="off">
+                <button onclick="sendMessage()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史记录模态框 -->
+    <div id="history-modal" class="history-modal">
+        <div class="history-content">
+            <div class="history-header">
+                <h2>聊天历史记录</h2>
+                <button class="close-btn" onclick="hideHistory()">&times;</button>
+            </div>
+            <div class="history-messages" id="history-messages">
+                <!-- 历史记录将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 连接到Socket.IO服务器
+        const socket = io('http://localhost:5006');
+        
+        // 历史记录相关变量
+        let currentPage = 1;
+        let isLoading = false;
+        let hasMoreHistory = true;
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载最新的10条记录
+            loadInitialHistory();
+            
+            // 添加滚动事件监听
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.addEventListener('scroll', function(e) {
+                // 检测向上滚动到顶部
+                if (chatMessages.scrollTop === 0 && hasMoreHistory && !isLoading) {
+                    loadMoreHistory();
+                }
+            });
+        });
+
+        // 加载初始历史记录（最新的10条）
+        function loadInitialHistory() {
+            isLoading = true;
+            
+            fetch('/api/history?page=1&limit=10')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // 清空现有消息（只在初始加载时清空）
+                        const chatMessages = document.getElementById('chat-messages');
+                        chatMessages.innerHTML = '';
+                        
+                        // 添加历史记录
+                            if (data.history.length > 0) {
+                                data.history.forEach(msg => {
+                                    addMessage(msg.nickname, msg.message, 
+                                        msg.nickname.includes('助手') ? 'assistant' : 
+                                        msg.nickname === '系统' ? 'system' : 'user', 
+                                        true, // isHistory 参数
+                                        false, // prepend 参数
+                                        msg.time); // 时间戳参数
+                                });
+                                
+                                // 检查是否有更多历史记录
+                                hasMoreHistory = data.total > data.history.length;
+                            }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading initial history:', error);
+                })
+                .finally(() => {
+                    isLoading = false;
+                });
+        }
+        
+        // 加载更多历史记录
+        function loadMoreHistory() {
+            if (isLoading || !hasMoreHistory) return;
+            
+            isLoading = true;
+            currentPage++;
+            
+            // 显示加载指示器
+            const chatMessages = document.getElementById('chat-messages');
+            const loadingIndicator = document.createElement('div');
+            loadingIndicator.className = 'loading-indicator';
+            loadingIndicator.innerHTML = '<div style="text-align: center; color: #999; padding: 10px;">加载历史记录中...</div>';
+            chatMessages.insertBefore(loadingIndicator, chatMessages.firstChild);
+            
+            fetch(`/api/history?page=${currentPage}&limit=10`)
+                .then(response => response.json())
+                .then(data => {
+                    // 移除加载指示器
+                    loadingIndicator.remove();
+                    
+                    if (data.status === 'success') {
+                        if (data.history.length > 0) {
+                            // 保存当前滚动位置
+                            const scrollHeight = chatMessages.scrollHeight;
+                            
+                            // 在顶部添加新的历史记录
+                            data.history.forEach(msg => {
+                                addMessage(msg.nickname, msg.message, 
+                                    msg.nickname.includes('助手') ? 'assistant' : 
+                                    msg.nickname === '系统' ? 'system' : 'user', 
+                                    true, // isHistory 参数
+                                    true, // prepend 参数
+                                    msg.time); // 时间戳参数
+                            });
+                            
+                            // 调整滚动位置，保持用户阅读位置不变
+                            const newScrollHeight = chatMessages.scrollHeight;
+                            chatMessages.scrollTop = newScrollHeight - scrollHeight;
+                            
+                            // 检查是否有更多历史记录
+                            hasMoreHistory = data.page * data.limit < data.total;
+                        } else {
+                            hasMoreHistory = false;
+                        }
+                    }
+                })
+                .catch(error => {
+                    // 移除加载指示器
+                    loadingIndicator.remove();
+                    console.error('Error loading more history:', error);
+                })
+                .finally(() => {
+                    isLoading = false;
+                });
+        }
+
+        // 发送消息
+        function sendMessage() {
+            const messageInput = document.getElementById('message-input');
+            const message = messageInput.value.trim();
+            
+            if (message) {
+                socket.emit('send_message', {
+                    message: message
+                });
+                messageInput.value = '';
+                messageInput.focus();
+            }
+        }
+
+        // 按下回车键发送消息
+        document.getElementById('message-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // 接收消息
+        socket.on('receive_message', function(data) {
+            addMessage(data.nickname, data.message, 
+                data.nickname.includes('助手') ? 'assistant' : 
+                data.nickname === '系统' ? 'system' : 'user');
+        });
+
+        // 添加消息到聊天记录
+        function addMessage(nickname, message, type, isHistory = false, prepend = false, timestamp = null) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            // 构建消息内容
+            let messageHTML = `
+                <div class="nickname">${nickname}</div>
+                <div class="content">${message}</div>
+            `;
+            
+            // 如果是历史记录且有时间戳，添加时间戳
+            if (isHistory && timestamp) {
+                messageHTML += `<div class="time">${formatTime(timestamp)}</div>`;
+            }
+            
+            messageDiv.innerHTML = messageHTML;
+            
+            if (prepend) {
+                // 添加到顶部（用于加载更多历史记录）
+                chatMessages.insertBefore(messageDiv, chatMessages.firstChild);
+            } else {
+                // 添加到底部（用于新消息和初始加载）
+                chatMessages.appendChild(messageDiv);
+                
+                // 只有非历史记录和初始加载时才自动滚动到底部
+                if (!isHistory) {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+        }
+
+        // 用户加入
+        socket.on('user_joined', function(data) {
+            addMessage('系统', `${data.nickname} 加入了聊天室！`, 'system');
+        });
+
+        // 用户离开
+        socket.on('user_left', function(data) {
+            addMessage('系统', `${data.nickname} 离开了聊天室！`, 'system');
+        });
+
+        // 更新在线用户列表
+        function updateUserList(users) {
+            const userList = document.getElementById('user-list');
+            userList.innerHTML = '';
+            users.forEach(function(user) {
+                const li = document.createElement('li');
+                li.textContent = user;
+                userList.appendChild(li);
+            });
+        }
+
+        // 显示历史记录
+        function showHistory() {
+            const historyModal = document.getElementById('history-modal');
+            historyModal.style.display = 'block';
+            loadHistory();
+        }
+
+        // 隐藏历史记录
+        function hideHistory() {
+            const historyModal = document.getElementById('history-modal');
+            historyModal.style.display = 'none';
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const historyModal = document.getElementById('history-modal');
+            if (event.target == historyModal) {
+                hideHistory();
+            }
+        }
+
+        // 加载历史记录（模态框）
+        function loadHistory() {
+            const historyMessages = document.getElementById('history-messages');
+            historyMessages.innerHTML = '<div style="text-align: center; color: #999;">加载历史记录中...</div>';
+            
+            fetch('/api/history?limit=100')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        historyMessages.innerHTML = '';
+                        if (data.history.length === 0) {
+                            historyMessages.innerHTML = '<div style="text-align: center; color: #999;">暂无聊天记录</div>';
+                        } else {
+                            data.history.forEach(msg => {
+                                const messageDiv = document.createElement('div');
+                                messageDiv.className = `message ${msg.nickname.includes('助手') ? 'assistant' : msg.nickname === '系统' ? 'system' : 'user'}`;
+                                messageDiv.innerHTML = `
+                                    <div class="nickname">${msg.nickname}</div>
+                                    <div class="content">${msg.message}</div>
+                                    <div class="time">${formatTime(msg.time)}</div>
+                                `;
+                                historyMessages.appendChild(messageDiv);
+                            });
+                        }
+                    } else {
+                        historyMessages.innerHTML = `<div style="text-align: center; color: #e74c3c;">${data.message}</div>`;
+                    }
+                })
+                .catch(error => {
+                    historyMessages.innerHTML = '<div style="text-align: center; color: #e74c3c;">加载历史记录失败</div>';
+                    console.error('Error loading history:', error);
+                });
+        }
+
+        // 格式化时间
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            
+            const date = new Date(timestamp);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+    </script>
+</body>
+</html>
